@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="NOVA AI: espacio personal de investigación, planificación y desarrollo supervisado.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<title>NOVA AI</title>
+<style>
+:root{--bg:#0b1020;--panel:#141e34;--panel2:#1b2944;--line:#2a3b5d;--blue:#8ab4ff;--violet:#b7a0ff;--text:#f4f7ff;--muted:#aab8d0;--green:#79dfb0;--amber:#ffd27a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17294b 0,#0b1020 48%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:auto;padding:18px 16px 42px}.top{display:flex;align-items:center;gap:12px;margin:8px 0 24px}.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#8ab4ff,#b7a0ff);display:grid;place-items:center;color:#10182b;font-size:24px;font-weight:900}.brand{font-size:21px;font-weight:850;letter-spacing:1px}.sub{font-size:10px;color:var(--muted);letter-spacing:2px}.pill{margin-left:auto;border:1px solid #315b50;color:var(--green);border-radius:30px;padding:6px 10px;font-size:10px}
+h1{font-size:29px;line-height:1.12;margin:0 0 8px}h2{font-size:17px;margin:0 0 12px}p{color:var(--muted);line-height:1.5}.hero{margin-bottom:20px}.card{background:linear-gradient(145deg,#17243d,#111a2d);border:1px solid var(--line);border-radius:20px;padding:16px;margin:13px 0;box-shadow:0 12px 30px #0002}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{background:#1b2944;border:1px solid #2b3d60;border-radius:15px;padding:13px;min-height:93px}.tile b{display:block;margin:7px 0 3px}.tile small{color:var(--muted);line-height:1.35}.ico{font-size:22px;color:var(--blue)}label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#0d172a;color:var(--text);font:inherit;outline:none}textarea{min-height:90px;resize:vertical}button{border:0;border-radius:12px;padding:12px 14px;background:linear-gradient(100deg,#82b2ff,#b9a2ff);color:#10182b;font-weight:800;font-size:14px;cursor:pointer}button.secondary{background:#263a5c;color:var(--text);border:1px solid #38527d}button.danger{background:#51313a;color:#ffe0e5;border:1px solid #75404c}.row{display:flex;gap:9px;flex-wrap:wrap}.row button{flex:1}.muted{font-size:12px;color:var(--muted)}.status{padding:10px 12px;background:#0d192b;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px}.item{padding:12px;background:#101a2d;border:1px solid #293b5d;border-radius:13px;margin:8px 0}.item strong{display:block;margin-bottom:4px}.tag{font-size:10px;color:var(--blue);text-transform:uppercase;letter-spacing:1px}.item p{margin:5px 0;font-size:13px}.item .row{margin-top:9px}.item button{padding:8px 10px;font-size:12px}.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 10px}.tab{white-space:nowrap;background:#17243b;color:var(--muted);border:1px solid var(--line);padding:9px 12px;border-radius:30px}.tab.active{background:#dce8ff;color:#15213a}.section{display:none}.section.active{display:block}.notice{border-left:3px solid var(--amber);padding:9px 12px;background:#28243a;color:#e9dfc8;border-radius:8px;font-size:12px;line-height:1.5}.footer{text-align:center;color:#71809c;font-size:10px;padding:20px 0}.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="logo">N</div><div><div class="brand">NOVA AI</div><div class="sub">AUTONOMOUS DEVELOPMENT LAB</div></div><div class="pill">● LOCAL MODE</div></header>
+<section class="hero"><h1>Piensa. Investiga.<br><span style="color:var(--blue)">Construye.</span></h1><p>Tu espacio de trabajo para desarrollar una IA progresivamente más capaz, con memoria de proyecto y supervisión humana.</p></section>
+<nav class="tabs" aria-label="Secciones">
+<button class="tab active" data-tab="home">Inicio</button><button class="tab" data-tab="tasks">Proyectos</button><button class="tab" data-tab="memory">Memoria</button><button class="tab" data-tab="core">NOVA CORE</button><button class="tab" data-tab="settings">Ajustes</button>
+</nav>
+<section id="home" class="section active">
+<div class="grid">
+<div class="tile"><span class="ico">🧠</span><b>Razonamiento</b><small>Planificar y descomponer problemas.</small></div>
+<div class="tile"><span class="ico">🔎</span><b>Investigación</b><small>Registrar preguntas y fuentes por verificar.</small></div>
+<div class="tile"><span class="ico">🛠️</span><b>Autodesarrollo</b><small>Proponer cambios y probarlos en aislamiento.</small></div>
+<div class="tile"><span class="ico">🛡️</span><b>Supervisión</b><small>Aprobación antes de acciones críticas.</small></div>
+</div>
+<div class="card"><h2>Panel de misión</h2><div class="status" id="summary">Aún no hay tareas. Crea tu primer objetivo en Proyectos.</div><p class="muted">Esta primera versión funciona como panel local. La conexión a un modelo de IA se añadirá mediante un servidor seguro en una fase posterior.</p></div>
+<div class="card"><h2>Principios de NOVA</h2><p>• Puede cuestionar ideas y proponer alternativas.<br>• Debe explicar y probar sus conclusiones.<br>• Los cambios de código se prueban en un entorno aislado.<br>• Tú autorizas despliegues, gastos y acciones irreversibles.</p></div>
+</section>
+<section id="tasks" class="section">
+<div class="card"><h2>Crear misión</h2><label for="taskTitle">Objetivo</label><input id="taskTitle" placeholder="Ej.: Investigar modelos abiertos para NOVA"><label for="taskDesc">Descripción y resultado esperado</label><textarea id="taskDesc" placeholder="¿Qué debe investigar o construir? ¿Cómo sabremos que funciona?"></textarea><label for="taskPriority">Prioridad</label><select id="taskPriority"><option>Normal</option><option>Alta</option><option>Exploratoria</option></select><button style="width:100%;margin-top:12px" id="addTask">＋ Guardar misión</button></div>
+<div class="card"><h2>Misiones guardadas</h2><div id="taskList" class="muted">Todavía no hay misiones.</div></div>
+</section>
+<section id="memory" class="section">
+<div class="card"><h2>Memoria de proyecto</h2><p>Guarda decisiones, ideas y aprendizajes que quieras conservar en este dispositivo.</p><label for="memoryText">Nueva nota</label><textarea id="memoryText" placeholder="Escribe una decisión, aprendizaje o idea..."></textarea><button id="saveMemory" style="width:100%;margin-top:10px">Guardar en memoria local</button></div>
+<div class="card"><h2>Notas guardadas</h2><div id="memoryList" class="muted">No hay notas todavía.</div></div>
+</section>
+<section id="core" class="section">
+<div class="card"><h2>🧠 NOVA CORE · Supervisor</h2><div class="status">Estado: modo local · Modelo externo aún no conectado</div><p>NOVA CORE será el módulo que revise planes, contraste resultados y recomiende mejoras. Esta interfaz todavía no contiene un modelo GPT ni un modelo local integrado.</p><label for="reviewText">Plan o cambio que quieres revisar</label><textarea id="reviewText" placeholder="Describe el cambio, el objetivo, los riesgos y cómo piensas probarlo..."></textarea><button id="reviewBtn" style="width:100%;margin-top:10px">Crear lista de revisión</button><div id="reviewResult" class="item hidden"></div></div>
+<div class="card"><h2>Cola de aprobaciones</h2><p>Registra aquí acciones que requieren tu autorización antes de ejecutarse.</p><label for="approvalText">Acción propuesta</label><input id="approvalText" placeholder="Ej.: probar una nueva versión en entorno aislado"><button id="addApproval" style="width:100%;margin-top:10px">Enviar a revisión</button><div id="approvalList"></div></div>
+</section>
+<section id="settings" class="section">
+<div class="card"><h2>Configuración</h2><label>Modo de trabajo</label><select disabled><option>Supervisado (configuración inicial)</option></select><label>Motor de IA</label><select disabled><option>Híbrido: local + API (pendiente de conexión)</option></select><p class="muted">No pegues claves API en esta aplicación. Cuando conectemos modelos, las credenciales deben guardarse en un backend privado, no en el navegador.</p><div class="notice">Las notas y misiones de esta versión se guardan en el almacenamiento del navegador de este dispositivo. Borra los datos del navegador o desinstala el sitio y podrías perderlos. Exporta una copia periódicamente.</div><div class="row" style="margin-top:12px"><button class="secondary" id="exportData">Exportar mis datos</button><button class="secondary" id="importButton">Importar copia</button><input id="importFile" class="hidden" type="file" accept="application/json"></div></div>
+<div class="card"><h2>Acerca de esta versión</h2><p>NOVA AI Mobile · prototipo 0.1. Interfaz instalable tipo PWA. No ejecuta tareas autónomas, no accede al teléfono fuera de las funciones del navegador y no genera código ni consulta modelos hasta conectar un backend.</p></div>
+</section>
+<div class="footer">NOVA AI · Construcción progresiva · Tú conservas el control</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const read=(k)=>{try{return JSON.parse(localStorage.getItem('nova_'+k)||'[]')}catch{return []}};
+const write=(k,v)=>localStorage.setItem('nova_'+k,JSON.stringify(v));
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));}));
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderTasks(){let a=read('tasks');$('taskList').innerHTML=a.length?a.map((t,i)=>`<div class="item"><span class="tag">${esc(t.priority)} · ${esc(t.state)}</span><strong>${esc(t.title)}</strong><p>${esc(t.desc)}</p><div class="row"><button class="secondary" onclick="toggleTask(${i})">${t.state==='Pendiente'?'Marcar completada':'Reabrir'}</button><button class="danger" onclick="deleteTask(${i})">Eliminar</button></div></div>`).join(''):'Todavía no hay misiones.';$('summary').textContent=`${a.length} misión(es) guardada(s) · ${a.filter(x=>x.state==='Pendiente').length} pendiente(s).`}
+window.toggleTask=i=>{let a=read('tasks');a[i].state=a[i].state==='Pendiente'?'Completada':'Pendiente';write('tasks',a);renderTasks()};
+window.deleteTask=i=>{let a=read('tasks');a.splice(i,1);write('tasks',a);renderTasks()};
+$('addTask').onclick=()=>{let title=$('taskTitle').value.trim();if(!title){alert('Escribe un objetivo primero.');return}let a=read('tasks');a.unshift({title,desc:$('taskDesc').value.trim(),priority:$('taskPriority').value,state:'Pendiente',date:new Date().toISOString()});write('tasks',a);$('taskTitle').value='';$('taskDesc').value='';renderTasks()};
+function renderMemory(){let a=read('memory');$('memoryList').innerHTML=a.length?a.map((m,i)=>`<div class="item"><p>${esc(m.text)}</p><span class="muted">${new Date(m.date).toLocaleString()}</span><div class="row"><button class="danger" onclick="deleteMemory(${i})">Eliminar</button></div></div>`).join(''):'No hay notas todavía.'}
+window.deleteMemory=i=>{let a=read('memory');a.splice(i,1);write('memory',a);renderMemory()};
+$('saveMemory').onclick=()=>{let text=$('memoryText').value.trim();if(!text)return;let a=read('memory');a.unshift({text,date:new Date().toISOString()});write('memory',a);$('memoryText').value='';renderMemory()};
+$('reviewBtn').onclick=()=>{let t=$('reviewText').value.trim();if(!t){alert('Describe primero el plan que quieres revisar.');return}let r=$('reviewResult');r.classList.remove('hidden');r.innerHTML='<strong>Lista de revisión sugerida</strong><p>1. Define el resultado verificable.<br>2. Divide el cambio en pasos pequeños.<br>3. Identifica riesgos y datos sensibles.<br>4. Haz una copia de seguridad.<br>5. Prueba en un entorno aislado.<br>6. Compara el resultado con el comportamiento anterior.<br>7. Pide aprobación humana antes de desplegar.</p><p><b>Tu propuesta:</b> '+esc(t)+'</p><span class="muted">Checklist local; no es una evaluación realizada por un modelo de IA.</span>'};
+function renderApprovals(){let a=read('approvals');$('approvalList').innerHTML=a.map((x,i)=>`<div class="item"><span class="tag">${esc(x.state)}</span><p>${esc(x.text)}</p><div class="row"><button class="secondary" onclick="approve(${i})">Aprobada</button><button class="danger" onclick="reject(${i})">Rechazar</button></div></div>`).join('')}
+$('addApproval').onclick=()=>{let text=$('approvalText').value.trim();if(!text)return;let a=read('approvals');a.unshift({text,state:'Pendiente'});write('approvals',a);$('approvalText').value='';renderApprovals()};
+window.approve=i=>{let a=read('approvals');a[i].state='Aprobada manualmente';write('approvals',a);renderApprovals()};
+window.reject=i=>{let a=read('approvals');a[i].state='Rechazada';write('approvals',a);renderApprovals()};
+$('exportData').onclick=()=>{let data={tasks:read('tasks'),memory:read('memory'),approvals:read('approvals'),exportedAt:new Date().toISOString()};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let u=URL.createObjectURL(blob);let a=document.createElement('a');a.href=u;a.download='nova-ai-backup.json';a.click();URL.revokeObjectURL(u)};
+$('importButton').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());['tasks','memory','approvals'].forEach(k=>{if(Array.isArray(d[k]))write(k,d[k])});renderAll();alert('Copia importada.')}catch{alert('No se pudo leer el archivo de copia.')}};
+function renderAll(){renderTasks();renderMemory();renderApprovals()}renderAll();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
