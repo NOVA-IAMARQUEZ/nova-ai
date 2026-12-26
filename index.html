@@ -543,11 +543,7 @@ Responde en español y con explicaciones claras.
       })
     });
 
-    const answer =
-      data.answer ??
-      data.response ??
-      data.text ??
-      data.message;
+    const answer = data.reply;
 
     if (typeof answer !== "string" || !answer.trim()) {
       throw new Error("NOVA CORE no devolvió una evaluación de texto.");
