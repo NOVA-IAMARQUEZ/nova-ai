@@ -5,14 +5,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1020">
-<meta name="description" content="NOVA AI: espacio personal de investigación, planificación y desarrollo supervisado.">
+<meta name="description" content="NOVA AI: investigación, planificación, desarrollo y memoria persistente.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <title>NOVA AI</title>
 <style>
-:root{--bg:#0b1020;--panel:#141e34;--panel2:#1b2944;--line:#2a3b5d;--blue:#8ab4ff;--violet:#b7a0ff;--text:#f4f7ff;--muted:#aab8d0;--green:#79dfb0;--amber:#ffd27a}
+:root{--bg:#0b1020;--panel:#141e34;--line:#2a3b5d;--blue:#8ab4ff;--violet:#b7a0ff;--text:#f4f7ff;--muted:#aab8d0;--green:#79dfb0;--amber:#ffd27a}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,#17294b 0,#0b1020 48%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+body{margin:0;background:radial-gradient(ellipse at top,#17294b 0,#0b1020 48%);color:var(--text);font:15px system-ui,sans-serif}
 main{max-width:760px;margin:auto;padding:18px 16px 42px}
 .top{display:flex;align-items:center;gap:12px;margin:8px 0 24px}
 .logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#8ab4ff,#b7a0ff);display:grid;place-items:center;color:#10182b;font-size:24px;font-weight:900}
@@ -33,19 +33,19 @@ label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px}
 input,textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#0d172a;color:var(--text);font:inherit;outline:none}
 textarea{min-height:90px;resize:vertical}
 button{border:0;border-radius:12px;padding:12px 14px;background:linear-gradient(100deg,#82b2ff,#b9a2ff);color:#10182b;font-weight:800;font-size:14px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
 button.secondary{background:#263a5c;color:var(--text);border:1px solid #38527d}
 button.danger{background:#51313a;color:#ffe0e5;border:1px solid #75404c}
-button:disabled{opacity:.55;cursor:not-allowed}
 .row{display:flex;gap:9px;flex-wrap:wrap}
 .row button{flex:1}
 .muted{font-size:12px;color:var(--muted)}
 .status{padding:10px 12px;background:#0d192b;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px}
 .item{padding:12px;background:#101a2d;border:1px solid #293b5d;border-radius:13px;margin:8px 0}
 .item strong{display:block;margin-bottom:4px}
-.tag{font-size:10px;color:var(--blue);text-transform:uppercase;letter-spacing:1px}
 .item p{margin:5px 0;font-size:13px}
 .item .row{margin-top:9px}
 .item button{padding:8px 10px;font-size:12px}
+.tag{font-size:10px;color:var(--blue);text-transform:uppercase;letter-spacing:1px}
 .tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 10px}
 .tab{white-space:nowrap;background:#17243b;color:var(--muted);border:1px solid var(--line);padding:9px 12px;border-radius:30px}
 .tab.active{background:#dce8ff;color:#15213a}
@@ -54,25 +54,24 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .notice{border-left:3px solid var(--amber);padding:9px 12px;background:#28243a;color:#e9dfc8;border-radius:8px;font-size:12px;line-height:1.5}
 .footer{text-align:center;color:#71809c;font-size:10px;padding:20px 0}
 .hidden{display:none!important}
-#novaReply{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
-#novaMessage{min-height:85px}
+.chatbox{height:300px;overflow:auto;background:#0d172a;border:1px solid var(--line);border-radius:13px;padding:10px;margin:10px 0}
+.chatmsg{padding:10px 12px;border-radius:12px;margin:8px 0;max-width:95%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5}
+.user{background:#263a5c;margin-left:auto;color:white}
+.bot{background:#1b2944;color:var(--text);margin-right:auto}
+@media(max-width:420px){main{padding:14px 12px}.grid{gap:8px}.tile{padding:10px}}
 </style>
 </head>
 <body>
 <main>
-
 <header class="top">
 <div class="logo">N</div>
-<div>
-<div class="brand">NOVA AI</div>
-<div class="sub">AUTONOMOUS DEVELOPMENT LAB</div>
-</div>
-<div class="pill">● LOCAL MODE</div>
+<div><div class="brand">NOVA AI</div><div class="sub">AUTONOMOUS DEVELOPMENT LAB</div></div>
+<div class="pill" id="connectionPill">● COMPROBANDO</div>
 </header>
 
 <section class="hero">
 <h1>Piensa. Investiga.<br><span style="color:var(--blue)">Construye.</span></h1>
-<p>Tu espacio de trabajo para desarrollar una IA progresivamente más capaz, con memoria de proyecto y supervisión humana.</p>
+<p>Tu espacio de trabajo para desarrollar una IA progresivamente más capaz, con memoria persistente y supervisión humana.</p>
 </section>
 
 <nav class="tabs" aria-label="Secciones">
@@ -86,21 +85,23 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <section id="home" class="section active">
 <div class="grid">
 <div class="tile"><span class="ico">🧠</span><b>Razonamiento</b><small>Planificar y descomponer problemas.</small></div>
-<div class="tile"><span class="ico">🔎</span><b>Investigación</b><small>Registrar preguntas y fuentes por verificar.</small></div>
-<div class="tile"><span class="ico">🛠️</span><b>Autodesarrollo</b><small>Proponer cambios y probarlos en aislamiento.</small></div>
+<div class="tile"><span class="ico">🔎</span><b>Investigación</b><small>Registrar preguntas y fuentes.</small></div>
+<div class="tile"><span class="ico">🛠️</span><b>Autodesarrollo</b><small>Proponer cambios y probarlos.</small></div>
 <div class="tile"><span class="ico">🛡️</span><b>Supervisión</b><small>Aprobación antes de acciones críticas.</small></div>
 </div>
-
 <div class="card">
 <h2>Panel de misión</h2>
-<div class="status" id="summary">Aún no hay tareas. Crea tu primer objetivo en Proyectos.</div>
-<p class="muted">Esta versión utiliza un motor central remoto conectado a NOVA CORE.</p>
+<div class="status" id="summary">Cargando misiones...</div>
+<p class="muted">NOVA CORE utiliza un modelo de IA remoto. Las acciones importantes siguen requiriendo tu autorización.</p>
 </div>
-
+<div class="card">
+<h2>Estado del sistema</h2>
+<div class="status" id="homeStatus">Comprobando conexión...</div>
+</div>
 <div class="card">
 <h2>Principios de NOVA</h2>
 <p>• Puede cuestionar ideas y proponer alternativas.<br>
-• Debe explicar y probar sus conclusiones.<br>
+• Debe explicar sus conclusiones.<br>
 • Los cambios de código se prueban en un entorno aislado.<br>
 • Tú autorizas despliegues, gastos y acciones irreversibles.</p>
 </div>
@@ -112,44 +113,42 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <label for="taskTitle">Objetivo</label>
 <input id="taskTitle" placeholder="Ej.: Investigar modelos abiertos para NOVA">
 <label for="taskDesc">Descripción y resultado esperado</label>
-<textarea id="taskDesc" placeholder="¿Qué debe investigar o construir? ¿Cómo sabremos que funciona?"></textarea>
+<textarea id="taskDesc" placeholder="¿Qué debe investigar o construir?"></textarea>
 <label for="taskPriority">Prioridad</label>
-<select id="taskPriority">
-<option>Normal</option>
-<option>Alta</option>
-<option>Exploratoria</option>
-</select>
+<select id="taskPriority"><option>Normal</option><option>Alta</option><option>Exploratoria</option></select>
 <button style="width:100%;margin-top:12px" id="addTask">＋ Guardar misión</button>
 </div>
-
-<div class="card">
-<h2>Misiones guardadas</h2>
-<div id="taskList" class="muted">Todavía no hay misiones.</div>
-</div>
+<div class="card"><h2>Misiones guardadas</h2><div id="taskList" class="muted">Todavía no hay misiones.</div></div>
 </section>
 
 <section id="memory" class="section">
 <div class="card">
-<h2>Memoria de proyecto</h2>
-<p>Guarda decisiones, ideas y aprendizajes que quieras conservar en este dispositivo.</p>
+<h2>Memoria persistente</h2>
+<p>Las notas se sincronizan con NOVA CORE y se almacenan en Cloudflare KV.</p>
+<div class="status" id="memoryStatus">Preparando memoria...</div>
 <label for="memoryText">Nueva nota</label>
-<textarea id="memoryText" placeholder="Escribe una decisión, aprendizaje o idea..."></textarea>
-<button id="saveMemory" style="width:100%;margin-top:10px">Guardar en memoria local</button>
+<textarea id="memoryText" maxlength="2000" placeholder="Escribe una decisión, aprendizaje o idea..."></textarea>
+<button id="saveMemory" style="width:100%;margin-top:10px">Guardar en memoria</button>
 </div>
-
-<div class="card">
-<h2>Notas guardadas</h2>
-<div id="memoryList" class="muted">No hay notas todavía.</div>
-</div>
+<div class="card"><h2>Notas guardadas</h2><div id="memoryList" class="muted">Cargando notas...</div></div>
 </section>
 
 <section id="core" class="section">
+<div class="card">
+<h2>🧠 NOVA CORE · Asistente IA</h2>
+<div class="status" id="coreStatus">Comprobando conexión...</div>
+<p>Conversación con el modelo conectado a NOVA CORE. Los recuerdos disponibles se incorporan al contexto de cada consulta.</p>
+<div id="chatMessages" class="chatbox" aria-live="polite">
+<div class="chatmsg bot">Hola. Soy NOVA. ¿Qué quieres investigar o desarrollar?</div>
+</div>
+<label for="chatInput">Mensaje para NOVA</label>
+<textarea id="chatInput" maxlength="6000" placeholder="Escribe tu mensaje..."></textarea>
+<button id="sendMessage" style="width:100%;margin-top:10px">Enviar mensaje</button>
+<p class="muted">No compartas contraseñas, claves privadas ni información sensible.</p>
+</div>
 
 <div class="card">
-<h2>🧠 NOVA CORE · Supervisor</h2>
-<div class="status">Motor central remoto · Conexión con modelo de IA en pruebas</div>
-<p>NOVA CORE es el motor central que recibe mensajes y se comunica con el modelo de inteligencia artificial configurado en el servidor.</p>
-
+<h2>Supervisor · Lista de revisión</h2>
 <label for="reviewText">Plan o cambio que quieres revisar</label>
 <textarea id="reviewText" placeholder="Describe el cambio, el objetivo, los riesgos y cómo piensas probarlo..."></textarea>
 <button id="reviewBtn" style="width:100%;margin-top:10px">Crear lista de revisión</button>
@@ -164,54 +163,26 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <button id="addApproval" style="width:100%;margin-top:10px">Enviar a revisión</button>
 <div id="approvalList"></div>
 </div>
-
-<div class="card">
-<h2>💬 Conversar con NOVA CORE</h2>
-<div id="connectionStatus" class="status">Comprobando conexión con el motor...</div>
-
-<label for="novaMessage">Tu mensaje</label>
-<textarea id="novaMessage" placeholder="Escribe un mensaje para NOVA..."></textarea>
-
-<button id="sendNovaMessage" style="width:100%;margin-top:10px">
-Enviar mensaje
-</button>
-
-<div id="novaReply" class="item">
-Aquí aparecerán las respuestas del motor.
-</div>
-
-<p class="muted">Los mensajes se envían al motor remoto para obtener una respuesta del modelo configurado.</p>
-</div>
-
 </section>
 
 <section id="settings" class="section">
 <div class="card">
 <h2>Configuración</h2>
 <label>Modo de trabajo</label>
-<select disabled>
-<option>Supervisado (configuración inicial)</option>
-</select>
+<select disabled><option>Supervisado</option></select>
 <label>Motor de IA</label>
-<select disabled>
-<option>Híbrido: local + API (en desarrollo)</option>
-</select>
-<p class="muted">No pegues claves API en esta aplicación. Las credenciales deben guardarse en un backend privado, no en el navegador.</p>
-
-<div class="notice">
-Las notas y misiones de esta versión se guardan en el almacenamiento del navegador de este dispositivo. Borra los datos del navegador o desinstala el sitio y podrías perderlos. Exporta una copia periódicamente.
-</div>
-
+<select disabled><option>Workers AI · GLM 4.7 Flash</option></select>
+<p class="muted">Las credenciales del modelo permanecen en el backend, no en el navegador.</p>
+<div class="notice">La memoria remota está asociada a un identificador aleatorio de este navegador. Ese identificador no es autenticación ni protección contra terceros que lleguen a conocerlo. No almacenes información sensible.</div>
 <div class="row" style="margin-top:12px">
 <button class="secondary" id="exportData">Exportar mis datos</button>
 <button class="secondary" id="importButton">Importar copia</button>
 <input id="importFile" class="hidden" type="file" accept="application/json">
 </div>
 </div>
-
 <div class="card">
 <h2>Acerca de esta versión</h2>
-<p>NOVA AI Mobile · prototipo 0.2. Interfaz instalable tipo PWA conectada a un motor remoto. Las funciones autónomas y el APK nativo todavía están en desarrollo.</p>
+<p>NOVA AI Mobile · PWA conectada a NOVA CORE 0.5.0. La aplicación utiliza memoria remota, chat con IA y almacenamiento local para misiones y aprobaciones. No ejecuta acciones autónomas en el teléfono.</p>
 </div>
 </section>
 
@@ -219,168 +190,255 @@ Las notas y misiones de esta versión se guardan en el almacenamiento del navega
 </main>
 
 <script>
-const CORE_URL = "https://nova-core-engine.jm20061126.workers.dev";
+const CORE_URL="https://nova-core-engine.jm20061126.workers.dev";
+const $=id=>document.getElementById(id);
 
-const $ = id => document.getElementById(id);
-
-const read = k => {
-  try {
-    return JSON.parse(localStorage.getItem('nova_' + k) || '[]');
-  } catch {
-    return [];
-  }
+const read=k=>{
+  try{return JSON.parse(localStorage.getItem("nova_"+k)||"[]")}
+  catch{return []}
 };
+const write=(k,v)=>localStorage.setItem("nova_"+k,JSON.stringify(v));
 
-const write = (k,v) => localStorage.setItem('nova_' + k, JSON.stringify(v));
+function getMemoryId(){
+  let id=localStorage.getItem("nova_memory_id");
+  if(id && /^[0-9a-f-]{36}$/i.test(id)) return id;
+  if(crypto.randomUUID) id=crypto.randomUUID();
+  else id="xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{
+    const r=Math.random()*16|0;
+    return (c==="x"?r:(r&3|8)).toString(16);
+  });
+  localStorage.setItem("nova_memory_id",id);
+  return id;
+}
+const MEMORY_ID=getMemoryId();
+let remoteNotes=[];
+let memoryReady=false;
 
-document.querySelectorAll('.tab').forEach(b => {
-  b.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(x =>
-      x.classList.toggle('active', x === b)
-    );
-    document.querySelectorAll('.section').forEach(x =>
-      x.classList.toggle('active', x.id === b.dataset.tab)
-    );
+async function api(path,options={}){
+  const response=await fetch(CORE_URL+path,{
+    ...options,
+    headers:{"Content-Type":"application/json",...(options.headers||{})}
+  });
+  let data;
+  try{data=await response.json()}
+  catch{throw new Error("El servidor devolvió una respuesta no válida.")}
+  if(!response.ok || data.success===false)
+    throw new Error(data.error||"Error de comunicación con NOVA CORE.");
+  return data;
+}
+
+async function checkCoreConnection(){
+  try{
+    const data=await api("/health");
+    const ok=data.status==="online" && data.ai_binding_configured;
+    const memory=data.memory_binding_configured;
+    $("connectionPill").textContent=ok?"● IA CONECTADA":"● SIN CONEXIÓN";
+    $("connectionPill").style.color=ok?"var(--green)":"var(--amber)";
+    const status=`Estado: ${data.status} · Versión: ${data.version} · IA: ${ok?"conectada":"no disponible"} · Memoria: ${memory?"conectada":"no disponible"} · Modelo: ${data.model}`;
+    $("coreStatus").textContent=status;
+    $("homeStatus").textContent=status;
+    return ok && memory;
+  }catch(error){
+    $("connectionPill").textContent="● SIN CONEXIÓN";
+    $("coreStatus").textContent=error.message;
+    $("homeStatus").textContent=error.message;
+    return false;
+  }
+}
+
+document.querySelectorAll(".tab").forEach(button=>{
+  button.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===button));
+    document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===button.dataset.tab));
   });
 });
 
-function esc(s) {
-  return String(s).replace(/[&<>"']/g,c => ({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
+function esc(s){
+  return String(s).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[c]));
 }
 
-function renderTasks() {
-  let a = read('tasks');
-
-  $('taskList').innerHTML = a.length
-    ? a.map((t,i) => `
-      <div class="item">
-        <span class="tag">${esc(t.priority)} · ${esc(t.state)}</span>
-        <strong>${esc(t.title)}</strong>
-        <p>${esc(t.desc)}</p>
-        <div class="row">
-          <button class="secondary" onclick="toggleTask(${i})">
-            ${t.state === 'Pendiente' ? 'Marcar completada' : 'Reabrir'}
-          </button>
-          <button class="danger" onclick="deleteTask(${i})">Eliminar</button>
-        </div>
+/* PROYECTOS */
+function renderTasks(){
+  const tasks=read("tasks");
+  $("taskList").innerHTML=tasks.length?tasks.map((t,i)=>`
+    <div class="item">
+      <span class="tag">${esc(t.priority)} · ${esc(t.state)}</span>
+      <strong>${esc(t.title)}</strong>
+      <p>${esc(t.desc)}</p>
+      <div class="row">
+        <button class="secondary" onclick="toggleTask(${i})">${t.state==="Pendiente"?"Marcar completada":"Reabrir"}</button>
+        <button class="danger" onclick="deleteTask(${i})">Eliminar</button>
       </div>
-    `).join('')
-    : 'Todavía no hay misiones.';
-
-  $('summary').textContent =
-    `${a.length} misión(es) guardada(s) · ${a.filter(x => x.state === 'Pendiente').length} pendiente(s).`;
+    </div>`).join(""):"Todavía no hay misiones.";
+  $("summary").textContent=`${tasks.length} misión(es) guardada(s) · ${tasks.filter(x=>x.state==="Pendiente").length} pendiente(s).`;
 }
-
-window.toggleTask = i => {
-  let a = read('tasks');
-  a[i].state = a[i].state === 'Pendiente' ? 'Completada' : 'Pendiente';
-  write('tasks',a);
-  renderTasks();
+window.toggleTask=i=>{
+  const a=read("tasks");
+  if(!a[i])return;
+  a[i].state=a[i].state==="Pendiente"?"Completada":"Pendiente";
+  write("tasks",a);renderTasks();
 };
-
-window.deleteTask = i => {
-  let a = read('tasks');
-  a.splice(i,1);
-  write('tasks',a);
-  renderTasks();
+window.deleteTask=i=>{
+  const a=read("tasks");a.splice(i,1);write("tasks",a);renderTasks();
 };
-
-$('addTask').onclick = () => {
-  let title = $('taskTitle').value.trim();
-
-  if (!title) {
-    alert('Escribe un objetivo primero.');
-    return;
-  }
-
-  let a = read('tasks');
-
+$("addTask").onclick=()=>{
+  const title=$("taskTitle").value.trim();
+  if(!title){alert("Escribe un objetivo primero.");return}
+  const a=read("tasks");
   a.unshift({
-    title,
-    desc: $('taskDesc').value.trim(),
-    priority: $('taskPriority').value,
-    state: 'Pendiente',
-    date: new Date().toISOString()
+    title,desc:$("taskDesc").value.trim(),
+    priority:$("taskPriority").value,
+    state:"Pendiente",date:new Date().toISOString()
   });
-
-  write('tasks',a);
-  $('taskTitle').value = '';
-  $('taskDesc').value = '';
+  write("tasks",a);
+  $("taskTitle").value="";$("taskDesc").value="";
   renderTasks();
 };
 
-function renderMemory() {
-  let a = read('memory');
-
-  $('memoryList').innerHTML = a.length
-    ? a.map((m,i) => `
-      <div class="item">
-        <p>${esc(m.text)}</p>
-        <span class="muted">${new Date(m.date).toLocaleString()}</span>
-        <div class="row">
-          <button class="danger" onclick="deleteMemory(${i})">Eliminar</button>
-        </div>
+/* MEMORIA REMOTA */
+function renderMemory(){
+  $("memoryList").innerHTML=remoteNotes.length?remoteNotes.map(note=>`
+    <div class="item">
+      <p>${esc(note.text)}</p>
+      <span class="muted">${note.date?new Date(note.date).toLocaleString():""}</span>
+      <div class="row">
+        <button class="danger" onclick="deleteMemory('${esc(note.id)}')">Eliminar</button>
       </div>
-    `).join('')
-    : 'No hay notas todavía.';
+    </div>`).join(""):"No hay notas todavía.";
 }
 
-window.deleteMemory = i => {
-  let a = read('memory');
-  a.splice(i,1);
-  write('memory',a);
-  renderMemory();
-};
+async function loadMemory(){
+  $("memoryStatus").textContent="Sincronizando memoria...";
+  try{
+    const data=await api("/api/memory?memory_id="+encodeURIComponent(MEMORY_ID));
+    remoteNotes=Array.isArray(data.notes)?data.notes:[];
+    memoryReady=true;
+    write("memory",remoteNotes);
+    $("memoryStatus").textContent="Memoria conectada · "+remoteNotes.length+" nota(s) sincronizada(s).";
+    renderMemory();
+    await migrateOldMemory();
+  }catch(error){
+    memoryReady=false;
+    $("memoryStatus").textContent="No se pudo sincronizar: "+error.message;
+    $("memoryList").textContent="No se pudo cargar la memoria remota.";
+  }
+}
 
-$('saveMemory').onclick = () => {
-  let text = $('memoryText').value.trim();
-  if (!text) return;
-
-  let a = read('memory');
-  a.unshift({text,date:new Date().toISOString()});
-
-  write('memory',a);
-  $('memoryText').value = '';
-  renderMemory();
-};
-
-$('reviewBtn').onclick = () => {
-  let t = $('reviewText').value.trim();
-
-  if (!t) {
-    alert('Describe primero el plan que quieres revisar.');
+async function migrateOldMemory(){
+  if(localStorage.getItem("nova_memory_migrated")==="true")return;
+  const oldNotes=read("memory");
+  if(!oldNotes.length){
+    localStorage.setItem("nova_memory_migrated","true");
     return;
   }
+  try{
+    for(const note of oldNotes){
+      if(note && typeof note.text==="string" && note.text.trim()){
+        const result=await api("/api/memory",{
+          method:"POST",
+          body:JSON.stringify({memory_id:MEMORY_ID,text:note.text.trim()})
+        });
+        if(result.note)remoteNotes.unshift(result.note);
+      }
+    }
+    localStorage.setItem("nova_memory_migrated","true");
+    write("memory",remoteNotes);
+    $("memoryStatus").textContent="Memoria sincronizada. Se importaron tus notas anteriores.";
+    renderMemory();
+  }catch(error){
+    $("memoryStatus").textContent="Memoria conectada, pero faltó importar alguna nota antigua: "+error.message;
+  }
+}
 
-  let r = $('reviewResult');
-  r.classList.remove('hidden');
-
-  r.innerHTML = `
-    <strong>Lista de revisión sugerida</strong>
-    <p>
-    1. Define el resultado verificable.<br>
-    2. Divide el cambio en pasos pequeños.<br>
-    3. Identifica riesgos y datos sensibles.<br>
-    4. Haz una copia de seguridad.<br>
-    5. Prueba en un entorno aislado.<br>
-    6. Compara el resultado con el comportamiento anterior.<br>
-    7. Pide aprobación humana antes de desplegar.
-    </p>
-    <p><b>Tu propuesta:</b> ${esc(t)}</p>
-    <span class="muted">Checklist local; no es una evaluación realizada por un modelo de IA.</span>
-  `;
+$("saveMemory").onclick=async()=>{
+  const text=$("memoryText").value.trim();
+  if(!text){alert("Escribe una nota primero.");return}
+  if(!memoryReady){alert("La memoria no está conectada. Comprueba tu conexión.");return}
+  $("saveMemory").disabled=true;
+  try{
+    const data=await api("/api/memory",{
+      method:"POST",
+      body:JSON.stringify({memory_id:MEMORY_ID,text})
+    });
+    if(data.note)remoteNotes.unshift(data.note);
+    write("memory",remoteNotes);
+    $("memoryText").value="";
+    $("memoryStatus").textContent="Nota guardada correctamente en NOVA CORE.";
+    renderMemory();
+  }catch(error){
+    alert("No se pudo guardar: "+error.message);
+  }finally{$("saveMemory").disabled=false}
 };
 
-function renderApprovals() {
-  let a = read('approvals');
+window.deleteMemory=async id=>{
+  if(!confirm("¿Quieres eliminar este recuerdo?"))return;
+  try{
+    const data=await api("/api/memory?memory_id="+encodeURIComponent(MEMORY_ID)+"&note_id="+encodeURIComponent(id),{method:"DELETE"});
+    remoteNotes=Array.isArray(data.notes)?data.notes:remoteNotes.filter(n=>n.id!==id);
+    write("memory",remoteNotes);
+    renderMemory();
+    $("memoryStatus").textContent="Recuerdo eliminado.";
+  }catch(error){alert("No se pudo eliminar: "+error.message)}
+};
 
-  $('approvalList').innerHTML = a.map((x,i) => `
+/* CHAT CON NOVA CORE */
+function addChatMessage(text,who){
+  const div=document.createElement("div");
+  div.className="chatmsg "+(who==="user"?"user":"bot");
+  div.textContent=text;
+  $("chatMessages").appendChild(div);
+  $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+}
+
+async function sendNovaMessage(){
+  const message=$("chatInput").value.trim();
+  if(!message)return;
+  const button=$("sendMessage");
+  button.disabled=true;
+  $("chatInput").value="";
+  addChatMessage(message,"user");
+  const waiting=document.createElement("div");
+  waiting.className="chatmsg bot";
+  waiting.textContent="NOVA está pensando...";
+  $("chatMessages").appendChild(waiting);
+  $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+  try{
+    const data=await api("/api/message",{
+      method:"POST",
+      body:JSON.stringify({message,memory_id:MEMORY_ID})
+    });
+    waiting.remove();
+    addChatMessage(data.reply||"No se recibió una respuesta de texto.","bot");
+    if(data.memory_context_loaded){
+      $("coreStatus").textContent="Consulta completada · Se cargó contexto de memoria.";
+    }
+  }catch(error){
+    waiting.remove();
+    addChatMessage("No se pudo completar la consulta: "+error.message,"bot");
+  }finally{button.disabled=false}
+}
+$("sendMessage").onclick=sendNovaMessage;
+$("chatInput").addEventListener("keydown",event=>{
+  if(event.key==="Enter"&&!event.shiftKey){
+    event.preventDefault();sendNovaMessage();
+  }
+});
+
+/* LISTA DE REVISIÓN */
+$("reviewBtn").onclick=()=>{
+  const t=$("reviewText").value.trim();
+  if(!t){alert("Describe primero el plan que quieres revisar.");return}
+  const r=$("reviewResult");
+  r.classList.remove("hidden");
+  r.innerHTML="<strong>Lista de revisión sugerida</strong><p>1. Define el resultado verificable.<br>2. Divide el cambio en pasos pequeños.<br>3. Identifica riesgos y datos sensibles.<br>4. Haz una copia de seguridad.<br>5. Prueba en un entorno aislado.<br>6. Compara el resultado con el comportamiento anterior.<br>7. Pide aprobación humana antes de desplegar.</p><p><b>Tu propuesta:</b> "+esc(t)+"</p><span class='muted'>Checklist local; no es una evaluación automática.</span>";
+};
+
+/* APROBACIONES */
+function renderApprovals(){
+  const a=read("approvals");
+  $("approvalList").innerHTML=a.map((x,i)=>`
     <div class="item">
       <span class="tag">${esc(x.state)}</span>
       <p>${esc(x.text)}</p>
@@ -388,176 +446,86 @@ function renderApprovals() {
         <button class="secondary" onclick="approve(${i})">Aprobada</button>
         <button class="danger" onclick="reject(${i})">Rechazar</button>
       </div>
-    </div>
-  `).join('');
+    </div>`).join("");
 }
-
-$('addApproval').onclick = () => {
-  let text = $('approvalText').value.trim();
-  if (!text) return;
-
-  let a = read('approvals');
-  a.unshift({text,state:'Pendiente'});
-
-  write('approvals',a);
-  $('approvalText').value = '';
+$("addApproval").onclick=()=>{
+  const text=$("approvalText").value.trim();
+  if(!text)return;
+  const a=read("approvals");
+  a.unshift({text,state:"Pendiente"});
+  write("approvals",a);
+  $("approvalText").value.trim();
+  if(!text)return;
+  const a=read("approvals");
+  a.unshift({text,state:"Pendiente"});
+  write("approvals",a);
+  $("approvalText").value="";
   renderApprovals();
 };
-
-window.approve = i => {
-  let a = read('approvals');
-  a[i].state = 'Aprobada manualmente';
-  write('approvals',a);
-  renderApprovals();
+window.approve=i=>{
+  const a=read("approvals");if(!a[i])return;
+  a[i].state="Aprobada manualmente";write("approvals",a);renderApprovals();
+};
+window.reject=i=>{
+  const a=read("approvals");if(!a[i])return;
+  a[i].state="Rechazada";write("approvals",a);renderApprovals();
 };
 
-window.reject = i => {
-  let a = read('approvals');
-  a[i].state = 'Rechazada';
-  write('approvals',a);
-  renderApprovals();
-};
-
-/* CONEXIÓN CON NOVA CORE */
-
-async function checkCoreConnection() {
-  const status = $('connectionStatus');
-
-  try {
-    const response = await fetch(CORE_URL + '/health');
-    if (!response.ok) throw new Error('Respuesta HTTP ' + response.status);
-
-    const data = await response.json();
-
-    if (data.status === 'online') {
-      status.textContent = '🟢 NOVA CORE conectado y en línea.';
-    } else {
-      status.textContent = '🟡 El motor respondió, pero su estado no es online.';
-    }
-
-  } catch (error) {
-    status.textContent = '🔴 No se pudo conectar con NOVA CORE. Comprueba Internet o la configuración del servidor.';
-  }
-}
-
-/* ENVÍO DE MENSAJES: VERSIÓN CON DIAGNÓSTICO */
-
-$('sendNovaMessage').onclick = async () => {
-  const button = $('sendNovaMessage');
-  const message = $('novaMessage').value.trim();
-  const reply = $('novaReply');
-
-  if (!message) {
-    reply.textContent = 'Escribe un mensaje antes de enviarlo.';
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = 'Enviando...';
-  reply.textContent = 'NOVA CORE está consultando el modelo de IA...';
-
-  try {
-    const response = await fetch(CORE_URL + '/api/message', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({message})
-    });
-
-    let data;
-
-    try {
-      data = await response.json();
-    } catch {
-      throw new Error(
-        'El servidor respondió con HTTP ' +
-        response.status +
-        ', pero no envió una respuesta JSON válida.'
-      );
-    }
-
-    if (!response.ok || data.success === false) {
-      throw new Error(
-        data.detail ||
-        data.error ||
-        'Error HTTP ' + response.status
-      );
-    }
-
-    reply.textContent =
-      (data.reply || data.response || 'Mensaje recibido.') +
-      '\n\nModelo: ' + (data.model || 'No identificado') +
-      '\nIA conectada: ' +
-      (data.ai_connected ? 'Sí' : 'No');
-
-  } catch (error) {
-    reply.textContent =
-      'ERROR DE NOVA CORE\n\n' +
-      'Detalle técnico: ' + error.message +
-      '\n\nEl problema se está investigando en el motor central.';
-  } finally {
-    button.disabled = false;
-    button.textContent = 'Enviar mensaje';
-  }
-};
-
-/* EXPORTAR E IMPORTAR DATOS */
-
-$('exportData').onclick = () => {
-  let data = {
-    tasks: read('tasks'),
-    memory: read('memory'),
-    approvals: read('approvals'),
-    exportedAt: new Date().toISOString()
+/* COPIAS DE SEGURIDAD */
+$("exportData").onclick=()=>{
+  const data={
+    tasks:read("tasks"),
+    memory:remoteNotes,
+    approvals:read("approvals"),
+    exportedAt:new Date().toISOString()
   };
-
-  let blob = new Blob(
-    [JSON.stringify(data,null,2)],
-    {type:'application/json'}
-  );
-
-  let u = URL.createObjectURL(blob);
-  let a = document.createElement('a');
-  a.href = u;
-  a.download = 'nova-ai-backup.json';
-  a.click();
-  URL.revokeObjectURL(u);
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="nova-ai-backup.json";a.click();
+  URL.revokeObjectURL(url);
 };
+$("importButton").onclick=()=>$("importFile").click();
 
-$('importButton').onclick = () => $('importFile').click();
-
-$('importFile').onchange = async e => {
-  try {
-    if (!e.target.files[0]) return;
-
-    let d = JSON.parse(await e.target.files[0].text());
-
-    ['tasks','memory','approvals'].forEach(k => {
-      if (Array.isArray(d[k])) write(k,d[k]);
-    });
-
+$("importFile").onchange=async event=>{
+  const file=event.target.files[0];
+  if(!file)return;
+  try{
+    const data=JSON.parse(await file.text());
+    if(Array.isArray(data.tasks))write("tasks",data.tasks);
+    if(Array.isArray(data.approvals))write("approvals",data.approvals);
+    if(Array.isArray(data.memory)){
+      for(const note of data.memory){
+        if(note&&typeof note.text==="string"&&note.text.trim()){
+          await api("/api/memory",{
+            method:"POST",
+            body:JSON.stringify({memory_id:MEMORY_ID,text:note.text.trim()})
+          });
+        }
+      }
+      await loadMemory();
+    }
     renderAll();
-    alert('Copia importada.');
-
-  } catch {
-    alert('No se pudo leer el archivo de copia.');
-  }
-
-  e.target.value = '';
+    alert("Copia importada.");
+  }catch(error){
+    alert("No se pudo importar la copia: "+error.message);
+  }finally{event.target.value=""}
 };
 
-function renderAll() {
+function renderAll(){
   renderTasks();
-  renderMemory();
   renderApprovals();
 }
-
 renderAll();
-checkCoreConnection();
 
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+async function init(){
+  await checkCoreConnection();
+  await loadMemory();
+}
+init();
+
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("./sw.js").catch(()=>{});
 }
 </script>
 </body>
