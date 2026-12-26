@@ -94,7 +94,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div class="card">
 <h2>Panel de misión</h2>
 <div class="status" id="summary">Aún no hay tareas. Crea tu primer objetivo en Proyectos.</div>
-<p class="muted">Esta versión utiliza un motor central remoto. La conexión a un modelo de IA se incorporará posteriormente.</p>
+<p class="muted">Esta versión utiliza un motor central remoto conectado a NOVA CORE.</p>
 </div>
 
 <div class="card">
@@ -147,8 +147,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 <div class="card">
 <h2>🧠 NOVA CORE · Supervisor</h2>
-<div class="status">Motor central remoto · Modelo externo pendiente de conexión</div>
-<p>NOVA CORE es el motor central que recibe mensajes y permitirá incorporar modelos de inteligencia artificial posteriormente.</p>
+<div class="status">Motor central remoto · Conexión con modelo de IA en pruebas</div>
+<p>NOVA CORE es el motor central que recibe mensajes y se comunica con el modelo de inteligencia artificial configurado en el servidor.</p>
 
 <label for="reviewText">Plan o cambio que quieres revisar</label>
 <textarea id="reviewText" placeholder="Describe el cambio, el objetivo, los riesgos y cómo piensas probarlo..."></textarea>
@@ -180,7 +180,7 @@ Enviar mensaje
 Aquí aparecerán las respuestas del motor.
 </div>
 
-<p class="muted">La conexión actual permite intercambiar mensajes con el servidor. El razonamiento mediante un modelo de IA todavía está pendiente.</p>
+<p class="muted">Los mensajes se envían al motor remoto para obtener una respuesta del modelo configurado.</p>
 </div>
 
 </section>
@@ -194,9 +194,9 @@ Aquí aparecerán las respuestas del motor.
 </select>
 <label>Motor de IA</label>
 <select disabled>
-<option>Híbrido: local + API (pendiente de conexión)</option>
+<option>Híbrido: local + API (en desarrollo)</option>
 </select>
-<p class="muted">No pegues claves API en esta aplicación. Cuando conectemos modelos, las credenciales deben guardarse en un backend privado, no en el navegador.</p>
+<p class="muted">No pegues claves API en esta aplicación. Las credenciales deben guardarse en un backend privado, no en el navegador.</p>
 
 <div class="notice">
 Las notas y misiones de esta versión se guardan en el almacenamiento del navegador de este dispositivo. Borra los datos del navegador o desinstala el sitio y podrías perderlos. Exporta una copia periódicamente.
@@ -211,7 +211,7 @@ Las notas y misiones de esta versión se guardan en el almacenamiento del navega
 
 <div class="card">
 <h2>Acerca de esta versión</h2>
-<p>NOVA AI Mobile · prototipo 0.2. Interfaz instalable tipo PWA conectada a un motor remoto. Todavía no ejecuta tareas autónomas ni incorpora un modelo de IA.</p>
+<p>NOVA AI Mobile · prototipo 0.2. Interfaz instalable tipo PWA conectada a un motor remoto. Las funciones autónomas y el APK nativo todavía están en desarrollo.</p>
 </div>
 </section>
 
@@ -440,6 +440,8 @@ async function checkCoreConnection() {
   }
 }
 
+/* ENVÍO DE MENSAJES: VERSIÓN CON DIAGNÓSTICO */
+
 $('sendNovaMessage').onclick = async () => {
   const button = $('sendNovaMessage');
   const message = $('novaMessage').value.trim();
@@ -452,7 +454,7 @@ $('sendNovaMessage').onclick = async () => {
 
   button.disabled = true;
   button.textContent = 'Enviando...';
-  reply.textContent = 'NOVA CORE está recibiendo tu mensaje...';
+  reply.textContent = 'NOVA CORE está consultando el modelo de IA...';
 
   try {
     const response = await fetch(CORE_URL + '/api/message', {
@@ -463,22 +465,37 @@ $('sendNovaMessage').onclick = async () => {
       body: JSON.stringify({message})
     });
 
-    const data = await response.json();
+    let data;
 
-    if (!response.ok) {
-      throw new Error(data.error || 'Error del servidor.');
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error(
+        'El servidor respondió con HTTP ' +
+        response.status +
+        ', pero no envió una respuesta JSON válida.'
+      );
+    }
+
+    if (!response.ok || data.success === false) {
+      throw new Error(
+        data.detail ||
+        data.error ||
+        'Error HTTP ' + response.status
+      );
     }
 
     reply.textContent =
       (data.reply || data.response || 'Mensaje recibido.') +
-      '\n\nIA conectada: ' +
+      '\n\nModelo: ' + (data.model || 'No identificado') +
+      '\nIA conectada: ' +
       (data.ai_connected ? 'Sí' : 'No');
 
   } catch (error) {
     reply.textContent =
-      'No se pudo enviar el mensaje.\n' +
-      'Detalle: ' + error.message +
-      '\nComprueba la conexión y los permisos CORS de NOVA CORE.';
+      'ERROR DE NOVA CORE\n\n' +
+      'Detalle técnico: ' + error.message +
+      '\n\nEl problema se está investigando en el motor central.';
   } finally {
     button.disabled = false;
     button.textContent = 'Enviar mensaje';
