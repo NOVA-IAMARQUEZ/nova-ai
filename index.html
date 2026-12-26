@@ -153,6 +153,8 @@ button.danger{background:#51313a;color:#ffe0e5;border:1px solid #75404c}
 <textarea id="reviewText" placeholder="Describe el cambio, el objetivo, los riesgos y cómo piensas probarlo..."></textarea>
 <button id="reviewBtn" style="width:100%;margin-top:10px">Crear lista de revisión</button>
 <div id="reviewResult" class="item hidden"></div>
+  <h3>Historial de evaluaciones</h3>
+<div id="evaluationHistory"></div>
 </div>
 
 <div class="card">
@@ -478,7 +480,88 @@ $("chatInput").addEventListener("keydown",event=>{
   }
 });
 
-/* LISTA DE REVISIÓN CON IA */
+
+/* NOVA CORE 0.7.0 - SUPERVISOR CON MEMORIA */
+
+async function loadEvaluations() {
+  const area = $("evaluationHistory");
+  if (!area) return;
+
+  area.textContent = "Consultando memoria de evaluaciones...";
+
+  try {
+    const data = await api(
+      "/api/evaluations?memory_id=" +
+      encodeURIComponent(MEMORY_ID)
+    );
+
+    const evaluations = data.evaluations || [];
+
+    area.replaceChildren();
+
+    if (!evaluations.length) {
+      area.textContent = "Todavía no hay evaluaciones guardadas.";
+      return;
+    }
+
+    evaluations.forEach(item => {
+      const container = document.createElement("div");
+      container.className = "item";
+
+      const title = document.createElement("strong");
+      title.textContent = item.title;
+
+      const date = document.createElement("p");
+      date.textContent =
+        new Date(item.date).toLocaleString();
+
+      const state = document.createElement("span");
+      state.className = "tag";
+      state.textContent = item.state;
+
+      const content = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = "Consultar evaluación";
+
+      const report = document.createElement("p");
+      report.style.whiteSpace = "pre-wrap";
+      report.textContent = item.evaluation;
+
+      content.append(summary, report);
+
+      const remove = document.createElement("button");
+      remove.className = "danger";
+      remove.textContent = "Eliminar registro";
+
+      remove.onclick = async () => {
+        if (!confirm("¿Eliminar esta evaluación de la memoria?")) {
+          return;
+        }
+
+        try {
+          await api(
+            "/api/evaluations?memory_id=" +
+            encodeURIComponent(MEMORY_ID) +
+            "&evaluation_id=" +
+            encodeURIComponent(item.id),
+            { method: "DELETE" }
+          );
+
+          await loadEvaluations();
+        } catch (error) {
+          alert("No se pudo eliminar: " + error.message);
+        }
+      };
+
+      container.append(title, date, state, content, remove);
+      area.appendChild(container);
+    });
+
+  } catch (error) {
+    area.textContent =
+      "No se pudo consultar la memoria: " + error.message;
+  }
+}
 
 $("reviewBtn").onclick = async () => {
   const t = $("reviewText").value.trim();
@@ -495,43 +578,30 @@ $("reviewBtn").onclick = async () => {
   button.disabled = true;
   button.textContent = "NOVA está evaluando...";
   result.classList.remove("hidden");
-  result.textContent = "Analizando el plan, sus riesgos y posibles mejoras...";
+  result.textContent = "Analizando el plan y consultando el sistema...";
 
   const prompt = `
-Actúa como NOVA CORE, un supervisor técnico de inteligencia artificial.
+Actúa como NOVA CORE, supervisor técnico de inteligencia artificial.
 
-Evalúa cuidadosamente el siguiente plan o cambio:
+Evalúa cuidadosamente este plan:
 
 ${t}
 
-Realiza una evaluación estructurada que incluya:
+Incluye:
 
-1. OBJETIVO:
-Explica qué se intenta conseguir.
+1. OBJETIVO.
+2. ANÁLISIS.
+3. ERRORES Y RIESGOS.
+4. MEJORAS.
+5. PRUEBAS.
+6. AUTORIZACIÓN HUMANA.
+7. VEREDICTO.
 
-2. ANÁLISIS:
-Evalúa si el plan está bien planteado.
-
-3. ERRORES Y RIESGOS:
-Identifica posibles fallos, riesgos técnicos y problemas de seguridad.
-
-4. MEJORAS:
-Propón mejoras concretas y justificadas.
-
-5. PRUEBAS:
-Indica cómo comprobar que el cambio funciona.
-
-6. AUTORIZACIÓN:
-Explica qué debe comprobar una persona antes de aprobarlo.
-
-7. VEREDICTO:
-Indica si el plan parece viable, necesita modificaciones o no debería ejecutarse todavía.
-
-No afirmes que has ejecutado, probado o modificado ningún archivo.
-No realices despliegues ni cambios externos.
+No afirmes haber ejecutado pruebas ni modificado archivos.
+No realices cambios externos ni despliegues.
 La decisión final corresponde a una persona.
 
-Responde en español y con explicaciones claras.
+Responde en español, con claridad y precisión.
 `;
 
   try {
@@ -549,17 +619,41 @@ Responde en español y con explicaciones claras.
       throw new Error("NOVA CORE no devolvió una evaluación de texto.");
     }
 
-    result.textContent = "EVALUACIÓN DE NOVA CORE\n\n" + answer;
+    result.textContent =
+      "EVALUACIÓN DE NOVA CORE\n\n" + answer;
+
+    // GUARDAR EVALUACIÓN EN CLOUDFLARE KV
+
+    const saved = await api("/api/evaluations", {
+      method: "POST",
+      body: JSON.stringify({
+        memory_id: MEMORY_ID,
+        title: t.slice(0, 120),
+        evaluation: answer
+      })
+    });
+
+    if (!saved.success) {
+      throw new Error("La evaluación se generó, pero no se confirmó su almacenamiento.");
+    }
+
+    result.textContent +=
+      "\n\n[Evaluación guardada en la memoria persistente de NOVA CORE.]";
+
+    await loadEvaluations();
 
   } catch (error) {
-    result.textContent =
-      "No se pudo completar la evaluación.\n\n" +
-      error.message;
+    result.textContent +=
+      "\n\nAviso: " + error.message;
   } finally {
     button.disabled = false;
     button.textContent = originalText;
   }
 };
+
+/* CARGAR HISTORIAL */
+loadEvaluations();
+
 /* APROBACIONES */
 function renderApprovals(){
   const a=read("approvals");
