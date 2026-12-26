@@ -214,16 +214,68 @@ const MEMORY_ID=getMemoryId();
 let remoteNotes=[];
 let memoryReady=false;
 
+
 async function api(path,options={}){
-  const response=await fetch(CORE_URL+path,{
-    ...options,
-    headers:{"Content-Type":"application/json",...(options.headers||{})}
-  });
+  let response;
+
+  try{
+    response=await fetch(CORE_URL+path,{
+      ...options,
+      headers:{
+        "Content-Type":"application/json",
+        ...(options.headers||{})
+      }
+    });
+  }catch(error){
+    throw new Error(
+      "No se pudo conectar con NOVA CORE. Comprueba tu conexión. Detalle: "+
+      (error.message||"Error de red")
+    );
+  }
+
   let data;
-  try{data=await response.json()}
-  catch{throw new Error("El servidor devolvió una respuesta no válida.")}
-  if(!response.ok || data.success===false)
-    throw new Error(data.error||"Error de comunicación con NOVA CORE.");
+
+  try{
+    data=await response.json();
+  }catch(error){
+    throw new Error(
+      "El servidor devolvió una respuesta no válida. HTTP "+
+      response.status
+    );
+  }
+
+  if(!response.ok || data.success===false){
+    const details=[];
+
+    if(data.error){
+      details.push(String(data.error));
+    }
+
+    if(data.failed_stage){
+      details.push("Etapa del fallo: "+data.failed_stage);
+    }
+
+    if(data.search_status!==undefined && data.search_status!==null){
+      details.push("Estado de búsqueda: "+data.search_status);
+    }
+
+    if(data.detail){
+      details.push("Detalle: "+
+        (typeof data.detail==="string"
+          ?data.detail
+          :JSON.stringify(data.detail))
+      );
+    }
+
+    details.push("HTTP: "+response.status);
+
+    throw new Error(
+      details.length
+        ?details.join("\n")
+        :"Error de comunicación con NOVA CORE."
+    );
+  }
+
   return data;
 }
 
