@@ -434,7 +434,6 @@ $("reviewBtn").onclick=()=>{
   r.classList.remove("hidden");
   r.innerHTML="<strong>Lista de revisión sugerida</strong><p>1. Define el resultado verificable.<br>2. Divide el cambio en pasos pequeños.<br>3. Identifica riesgos y datos sensibles.<br>4. Haz una copia de seguridad.<br>5. Prueba en un entorno aislado.<br>6. Compara el resultado con el comportamiento anterior.<br>7. Pide aprobación humana antes de desplegar.</p><p><b>Tu propuesta:</b> "+esc(t)+"</p><span class='muted'>Checklist local; no es una evaluación automática.</span>";
 };
-
 /* APROBACIONES */
 function renderApprovals(){
   const a=read("approvals");
@@ -448,13 +447,9 @@ function renderApprovals(){
       </div>
     </div>`).join("");
 }
+
 $("addApproval").onclick=()=>{
   const text=$("approvalText").value.trim();
-  if(!text)return;
-  const a=read("approvals");
-  a.unshift({text,state:"Pendiente"});
-  write("approvals",a);
-  $("approvalText").value.trim();
   if(!text)return;
   const a=read("approvals");
   a.unshift({text,state:"Pendiente"});
@@ -462,13 +457,21 @@ $("addApproval").onclick=()=>{
   $("approvalText").value="";
   renderApprovals();
 };
+
 window.approve=i=>{
-  const a=read("approvals");if(!a[i])return;
-  a[i].state="Aprobada manualmente";write("approvals",a);renderApprovals();
+  const a=read("approvals");
+  if(!a[i])return;
+  a[i].state="Aprobada manualmente";
+  write("approvals",a);
+  renderApprovals();
 };
+
 window.reject=i=>{
-  const a=read("approvals");if(!a[i])return;
-  a[i].state="Rechazada";write("approvals",a);renderApprovals();
+  const a=read("approvals");
+  if(!a[i])return;
+  a[i].state="Rechazada";
+  write("approvals",a);
+  renderApprovals();
 };
 
 /* COPIAS DE SEGURIDAD */
