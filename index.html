@@ -478,13 +478,91 @@ $("chatInput").addEventListener("keydown",event=>{
   }
 });
 
-/* LISTA DE REVISIÓN */
-$("reviewBtn").onclick=()=>{
-  const t=$("reviewText").value.trim();
-  if(!t){alert("Describe primero el plan que quieres revisar.");return}
-  const r=$("reviewResult");
-  r.classList.remove("hidden");
-  r.innerHTML="<strong>Lista de revisión sugerida</strong><p>1. Define el resultado verificable.<br>2. Divide el cambio en pasos pequeños.<br>3. Identifica riesgos y datos sensibles.<br>4. Haz una copia de seguridad.<br>5. Prueba en un entorno aislado.<br>6. Compara el resultado con el comportamiento anterior.<br>7. Pide aprobación humana antes de desplegar.</p><p><b>Tu propuesta:</b> "+esc(t)+"</p><span class='muted'>Checklist local; no es una evaluación automática.</span>";
+/* LISTA DE REVISIÓN CON IA */
+
+$("reviewBtn").onclick = async () => {
+  const t = $("reviewText").value.trim();
+
+  if (!t) {
+    alert("Describe primero el plan que quieres revisar.");
+    return;
+  }
+
+  const button = $("reviewBtn");
+  const result = $("reviewResult");
+  const originalText = button.textContent;
+
+  button.disabled = true;
+  button.textContent = "NOVA está evaluando...";
+  result.classList.remove("hidden");
+  result.textContent = "Analizando el plan, sus riesgos y posibles mejoras...";
+
+  const prompt = `
+Actúa como NOVA CORE, un supervisor técnico de inteligencia artificial.
+
+Evalúa cuidadosamente el siguiente plan o cambio:
+
+${t}
+
+Realiza una evaluación estructurada que incluya:
+
+1. OBJETIVO:
+Explica qué se intenta conseguir.
+
+2. ANÁLISIS:
+Evalúa si el plan está bien planteado.
+
+3. ERRORES Y RIESGOS:
+Identifica posibles fallos, riesgos técnicos y problemas de seguridad.
+
+4. MEJORAS:
+Propón mejoras concretas y justificadas.
+
+5. PRUEBAS:
+Indica cómo comprobar que el cambio funciona.
+
+6. AUTORIZACIÓN:
+Explica qué debe comprobar una persona antes de aprobarlo.
+
+7. VEREDICTO:
+Indica si el plan parece viable, necesita modificaciones o no debería ejecutarse todavía.
+
+No afirmes que has ejecutado, probado o modificado ningún archivo.
+No realices despliegues ni cambios externos.
+La decisión final corresponde a una persona.
+
+Responde en español y con explicaciones claras.
+`;
+
+  try {
+    const data = await api("/api/message", {
+      method: "POST",
+      body: JSON.stringify({
+        message: prompt,
+        memory_id: MEMORY_ID
+      })
+    });
+
+    const answer =
+      data.answer ??
+      data.response ??
+      data.text ??
+      data.message;
+
+    if (typeof answer !== "string" || !answer.trim()) {
+      throw new Error("NOVA CORE no devolvió una evaluación de texto.");
+    }
+
+    result.textContent = "EVALUACIÓN DE NOVA CORE\n\n" + answer;
+
+  } catch (error) {
+    result.textContent =
+      "No se pudo completar la evaluación.\n\n" +
+      error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
+  }
 };
 /* APROBACIONES */
 function renderApprovals(){
