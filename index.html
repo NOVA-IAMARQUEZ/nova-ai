@@ -182,6 +182,44 @@ button.danger{background:#51313a;color:#ffe0e5;border:1px solid #75404c}
 <input id="importFile" class="hidden" type="file" accept="application/json">
 </div>
 </div>
+  
+<div class="card">
+  <h2>🛡️ Administración de NOVA</h2>
+  <p>Acceso protegido para los administradores autorizados.</p>
+
+  <div class="status" id="adminStatus">
+    No hay una sesión administrativa iniciada.
+  </div>
+
+  <label for="adminPassword">Clave administrativa</label>
+  <input
+    id="adminPassword"
+    type="password"
+    autocomplete="current-password"
+    placeholder="Introduce tu clave administrativa"
+  >
+
+  <button
+    id="adminLogin"
+    style="width:100%;margin-top:12px"
+  >
+    Iniciar sesión
+  </button>
+
+  <button
+    id="adminLogout"
+    class="secondary"
+    style="width:100%;margin-top:10px"
+    disabled
+  >
+    Cerrar sesión
+  </button>
+
+  <p class="muted" id="adminRole">
+    Sin identificar.
+  </p>
+</div>
+
 <div class="card">
 <h2>Acerca de esta versión</h2>
 <p>NOVA AI Mobile · PWA conectada a NOVA CORE 0.5.0. La aplicación utiliza memoria remota, chat con IA y almacenamiento local para misiones y aprobaciones. No ejecuta acciones autónomas en el teléfono.</p>
@@ -221,12 +259,20 @@ async function api(path,options={}){
   let response;
 
   try{
+    const headers={
+      "Content-Type":"application/json",
+      ...(options.headers||{})
+    };
+
+    const token=localStorage.getItem("nova_admin_session");
+
+    if(token && !headers.Authorization){
+      headers.Authorization="Bearer "+token;
+    }
+
     response=await fetch(CORE_URL+path,{
       ...options,
-      headers:{
-        "Content-Type":"application/json",
-        ...(options.headers||{})
-      }
+      headers
     });
   }catch(error){
     throw new Error(
@@ -249,9 +295,7 @@ async function api(path,options={}){
   if(!response.ok || data.success===false){
     const details=[];
 
-    if(data.error){
-      details.push(String(data.error));
-    }
+    if(data.error) details.push(String(data.error));
 
     if(data.failed_stage){
       details.push("Etapa del fallo: "+data.failed_stage);
@@ -746,6 +790,94 @@ async function init(){
   await loadMemory();
 }
 init();
+
+/* ADMINISTRACIÓN NOVA 0.8.0 */
+
+async function updateAdminStatus(){
+  const status=$("adminStatus");
+  const role=$("adminRole");
+  const login=$("adminLogin");
+  const logout=$("adminLogout");
+
+  try{
+    const data=await api("/api/admin/session");
+
+    status.textContent="Sesión administrativa activa.";
+    role.textContent=data.role==="owner"
+      ?"Administrador principal · Autoridad máxima"
+      :"Segundo administrador · Permisos delegados";
+
+    login.disabled=true;
+    logout.disabled=false;
+
+    return data;
+  }catch(error){
+    localStorage.removeItem("nova_admin_session");
+
+    status.textContent="No hay una sesión administrativa válida.";
+    role.textContent="Sin identificar.";
+
+    login.disabled=false;
+    logout.disabled=true;
+
+    return null;
+  }
+}
+
+$("adminLogin").onclick=async()=>{
+  const password=$("adminPassword").value;
+
+  if(!password.trim()){
+    Alert("Introduce tu clave administrativa.");
+    return;
+  }
+
+  $("adminLogin").disabled=true;
+  $("adminStatus").textContent="Verificando credenciales...";
+
+  try{
+    const data=await api("/api/admin/login",{
+      method:"POST",
+      body:JSON.stringify({password})
+    });
+
+    if(!data.token){
+      throw new Error("El servidor no devolvió una sesión válida.");
+    }
+
+    localStorage.setItem("nova_admin_session",data.token);
+    $("adminPassword").value="";
+
+    await updateAdminStatus();
+    await loadMemory();
+    await loadEvaluations();
+
+    alert("Sesión administrativa iniciada.");
+  }catch(error){
+    $("adminStatus").textContent="No se pudo iniciar sesión.";
+    alert("Error de acceso: "+error.message);
+    $("adminLogin").disabled=false;
+  }
+};
+
+$("adminLogout").onclick=async()=>{
+  $("adminLogout").disabled=true;
+
+  try{
+    await api("/api/admin/logout",{method:"POST"});
+  }catch(error){
+    console.warn("No se pudo confirmar el cierre:",error.message);
+  }
+
+  localStorage.removeItem("nova_admin_session");
+
+  $("adminStatus").textContent="Sesión cerrada.";
+  $("adminRole").textContent="Sin identificar.";
+  $("adminLogin").disabled=false;
+  $("adminLogout").disabled=true;
+};
+
+updateAdminStatus();
 
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   navigator.serviceWorker.register("./sw.js").catch(()=>{});
