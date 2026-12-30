@@ -427,22 +427,64 @@ function renderMemory(){
 }
 
 async function loadMemory(){
-  $("memoryStatus").textContent="Sincronizando memoria...";
-  try{
-    const data=await api("/api/memory?memory_id="+encodeURIComponent(MEMORY_ID));
-    remoteNotes=Array.isArray(data.notes)?data.notes:[];
-    memoryReady=true;
-    write("memory",remoteNotes);
-    $("memoryStatus").textContent="Memoria conectada · "+remoteNotes.length+" nota(s) sincronizada(s).";
-    renderMemory();
-    await migrateOldMemory();
-  }catch(error){
+
+  if(approvalRole !== "owner"){
+    remoteNotes=[];
     memoryReady=false;
-    $("memoryStatus").textContent="No se pudo sincronizar: "+error.message;
-    $("memoryList").textContent="No se pudo cargar la memoria remota.";
+
+    $("memoryStatus").textContent=
+      "Acceso restringido: solo OWNER.";
+
+    $("memoryList").textContent=
+      "No tienes permisos para cargar la memoria.";
+
+    renderMemory();
+    return;
   }
+
+  $("memoryStatus").textContent=
+    "Sincronizando memoria...";
+
+  try{
+    const data=await api(
+      "/api/memory?memory_id="+
+      encodeURIComponent(MEMORY_ID)
+    );
+
+    if(!data || !Array.isArray(data.notes)){
+      throw new Error(
+        "La respuesta de memoria no es válida."
+      );
+    }
+
+    remoteNotes=data.notes;
+    memoryReady=true;
+
+$("memoryStatus").textContent=
+      "Memoria conectada · "+
+      remoteNotes.length+
+      " nota(s) sincronizada(s).";
+
+renderMemory();
+
+await migrateOldMemory();
+
+if(localStorage.getItem("nova_memory_migrated")==="true"){
+  write("memory",remoteNotes);
 }
 
+  }catch(error){
+
+    memoryReady=false;
+
+    $("memoryStatus").textContent=
+      "No se pudo sincronizar: "+
+      error.message;
+
+    $("memoryList").textContent=
+      "No se pudo cargar la memoria remota.";
+  }
+}
 async function migrateOldMemory(){
   if(localStorage.getItem("nova_memory_migrated")==="true")return;
   const oldNotes=read("memory");
@@ -468,48 +510,107 @@ async function migrateOldMemory(){
     $("memoryStatus").textContent="Memoria conectada, pero faltó importar alguna nota antigua: "+error.message;
   }
 }
-
 $("saveMemory").onclick=async()=>{
-    if(approvalRole!=="owner"){
+
+  if(approvalRole!=="owner"){
     alert("Solo OWNER puede guardar recuerdos.");
     return;
-    }
-  
+  }
+
   const text=$("memoryText").value.trim();
-  if(!text){alert("Escribe una nota primero.");return}
-  if(!memoryReady){alert("La memoria no está conectada. Comprueba tu conexión.");return}
+
+  if(!text){
+    alert("Escribe una nota primero.");
+    return;
+  }
+
+  if(!memoryReady){
+    alert("La memoria no está conectada. Comprueba tu conexión.");
+    return;
+  }
+
   $("saveMemory").disabled=true;
+
   try{
+
     const data=await api("/api/memory",{
       method:"POST",
-      body:JSON.stringify({memory_id:MEMORY_ID,text})
+      body:JSON.stringify({
+        memory_id:MEMORY_ID,
+        text
+      })
     });
-    if(data.note)remoteNotes.unshift(data.note);
+
+    if(!data || !data.success || !data.note){
+      throw new Error(
+        "El servidor no confirmó el guardado de la nota."
+      );
+    }
+
+    remoteNotes.unshift(data.note);
+
     write("memory",remoteNotes);
+
     $("memoryText").value="";
-    $("memoryStatus").textContent="Nota guardada correctamente en NOVA CORE.";
+
+    $("memoryStatus").textContent=
+      "Nota guardada correctamente en NOVA CORE.";
+
     renderMemory();
+
   }catch(error){
+
     alert("No se pudo guardar: "+error.message);
-  }finally{$("saveMemory").disabled=false}
+
+  }finally{
+
+    $("saveMemory").disabled=false;
+  }
 };
 
 window.deleteMemory=async id=>{
-    if(approvalRole!=="owner"){
+
+  if(approvalRole!=="owner"){
     alert("Solo OWNER puede eliminar recuerdos.");
     return;
-    }
-  
-  if(!confirm("¿Quieres eliminar este recuerdo?"))return;
-  try{
-    const data=await api("/api/memory?memory_id="+encodeURIComponent(MEMORY_ID)+"&note_id="+encodeURIComponent(id),{method:"DELETE"});
-    remoteNotes=Array.isArray(data.notes)?data.notes:remoteNotes.filter(n=>n.id!==id);
-    write("memory",remoteNotes);
-    renderMemory();
-    $("memoryStatus").textContent="Recuerdo eliminado.";
-  }catch(error){alert("No se pudo eliminar: "+error.message)}
-};
+  }
 
+  if(!confirm("¿Quieres eliminar este recuerdo?"))return;
+
+  try{
+
+    const data=await api(
+      "/api/memory?memory_id="+
+      encodeURIComponent(MEMORY_ID)+
+      "&note_id="+
+      encodeURIComponent(id),
+      {method:"DELETE"}
+    );
+
+    if(
+      !data ||
+      data.success!==true ||
+      !Array.isArray(data.notes)
+    ){
+      throw new Error(
+        "El servidor no confirmó la eliminación."
+      );
+    }
+
+    remoteNotes=data.notes;
+
+    write("memory",remoteNotes);
+
+    renderMemory();
+
+    $("memoryStatus").textContent=
+      "Recuerdo eliminado.";
+
+  }catch(error){
+
+    alert("No se pudo eliminar: "+error.message);
+  }
+};
 /* CHAT CON NOVA CORE */
 function addChatMessage(text,who){
   const div=document.createElement("div");
@@ -575,18 +676,13 @@ async function loadEvaluations() {
       encodeURIComponent(MEMORY_ID)
     );
 
-    const evaluations = Array.isArray(data.evaluations)
-      ? data.evaluations
-      : [];
+    if(!data || !Array.isArray(data.evaluations)){
+  throw new Error(
+    "El servidor devolvió una lista de evaluaciones no válida."
+  );
+}
 
-    area.replaceChildren();
-
-    if (!evaluations.length) {
-      area.textContent =
-        "Todavía no hay evaluaciones guardadas.";
-      return;
-    }
-
+const evaluations=data.evaluations;
     evaluations.forEach(item => {
       const container = document.createElement("div");
       container.className = "item";
@@ -624,9 +720,9 @@ async function loadEvaluations() {
         }
 
         if (!confirm(
-          "¿Eliminar esta evaluación de la memoria?"
-        )) {
-          return;
+  "¿Eliminar esta evaluación de la memoria?"
+)) {
+  return;
         }
 
         remove.disabled = true;
@@ -794,9 +890,13 @@ async function loadApprovals(){
   try{
     const data=await api("/api/approvals");
 
-    approvalsCache=Array.isArray(data.approvals)
-      ?data.approvals
-      :[];
+    if(!data || !Array.isArray(data.approvals)){
+  throw new Error(
+    "El servidor devolvió una lista de solicitudes no válida."
+  );
+}
+
+approvalsCache=data.approvals;
 
     renderApprovals();
 
@@ -811,10 +911,13 @@ function renderApprovals(){
   const input=$("approvalText");
   const addButton=$("addApproval");
 
+  if(!list || !input || !addButton)return;
+
   if(!approvalRole){
     input.disabled=true;
     addButton.disabled=true;
-    list.textContent="Inicia sesión para consultar las solicitudes.";
+    list.textContent=
+      "Inicia sesión para consultar las solicitudes.";
     return;
   }
 
@@ -828,57 +931,91 @@ function renderApprovals(){
     ?"Describe la acción que necesita autorización"
     :"Solo ADMIN2 puede crear solicitudes";
 
-  if(!Array.isArray(approvalsCache) || !approvalsCache.length){
+  list.replaceChildren();
+
+  if(!Array.isArray(approvalsCache)){
+    list.textContent=
+      "La lista de solicitudes no es válida.";
+    return;
+  }
+
+  if(!approvalsCache.length){
     list.textContent="No hay solicitudes registradas.";
     return;
   }
 
-  list.innerHTML=approvalsCache.map(x=>`
-    <div class="item">
-      <span class="tag">${esc(x.state)}</span>
+  approvalsCache.forEach(x=>{
+    if(!x || typeof x!=="object")return;
 
-      <p>${esc(x.text)}</p>
+    const container=document.createElement("div");
+    container.className="item";
 
-      <p>
-        <small>
-          Creada por: ${esc(x.created_by)}
-          · ${esc(x.created_at)}
-        </small>
-      </p>
+    const state=document.createElement("span");
+    state.className="tag";
+    state.textContent=String(x.state||"Sin estado");
 
-      ${
-        x.state==="Pendiente" && canDecide
-        ?`
-          <div class="row">
-            <button class="secondary"
-              onclick="approve('${esc(x.id)}')">
-              Aprobar
-            </button>
+    const text=document.createElement("p");
+    text.textContent=String(x.text||"");
 
-            <button class="danger"
-              onclick="reject('${esc(x.id)}')">
-              Rechazar
-            </button>
-          </div>
-        `
-        :""
-      }
+    const created=document.createElement("p");
+    const createdSmall=document.createElement("small");
 
-      ${
-        x.state!=="Pendiente"
-        ?`
-          <p>
-            <small>
-              Decidida por: ${esc(x.decided_by||"No disponible")}
-              · ${esc(x.decided_at||"")}
-            </small>
-          </p>
-        `
-        :""
-      }
-    </div>
-  `).join("");
+    createdSmall.textContent=
+      "Creada por: "+
+      String(x.created_by||"No disponible")+
+      " · "+
+      String(x.created_at||"");
+
+    created.appendChild(createdSmall);
+
+    container.append(state,text,created);
+
+    if(x.state==="Pendiente" && canDecide){
+      const row=document.createElement("div");
+      row.className="row";
+
+      const approveButton=document.createElement("button");
+      approveButton.className="secondary";
+      approveButton.textContent="Aprobar";
+
+      approveButton.addEventListener("click",()=>{
+        if(typeof x.id==="string" && x.id){
+          window.approve(x.id);
+        }
+      });
+
+      const rejectButton=document.createElement("button");
+      rejectButton.className="danger";
+      rejectButton.textContent="Rechazar";
+
+      rejectButton.addEventListener("click",()=>{
+        if(typeof x.id==="string" && x.id){
+          window.reject(x.id);
+        }
+      });
+
+      row.append(approveButton,rejectButton);
+      container.appendChild(row);
+    }
+
+    if(x.state!=="Pendiente"){
+      const decided=document.createElement("p");
+      const decidedSmall=document.createElement("small");
+
+      decidedSmall.textContent=
+        "Decidida por: "+
+        String(x.decided_by||"No disponible")+
+        " · "+
+        String(x.decided_at||"");
+
+      decided.appendChild(decidedSmall);
+      container.appendChild(decided);
+    }
+
+    list.appendChild(container);
+  });
 }
+
 
 /* CREAR SOLICITUD: ADMIN2 */
 
@@ -1106,7 +1243,6 @@ $("importFile").onchange=async event=>{
     event.target.value="";
   }
 };
-
 function renderAll(){
   renderTasks();
   renderApprovals();
@@ -1116,15 +1252,15 @@ renderAll();
 async function init(){
   await checkCoreConnection();
 
-  const session=await updateAdminStatus();
+  const session = await updateAdminStatus();
 
-  if(session && session.role==="owner"){
+  if(session && session.role === "owner"){
     await loadMemory();
     await loadEvaluations();
   }
 }
-init();
 
+init();
 async function updateAdminStatus(){
   const status=$("adminStatus");
   const role=$("adminRole");
@@ -1291,7 +1427,6 @@ $("adminLogin").onclick=async()=>{
     }
 
 /* ADMINISTRACIÓN NOVA 0.8.0 */
-
 
 async function updateAdminStatus(){
   const status=$("adminStatus");
