@@ -1119,7 +1119,7 @@ window.reject=async id=>{
   }
 };
 
-
+  
 /* COPIAS DE SEGURIDAD */
 
 /* EXPORTAR */
@@ -1145,14 +1145,23 @@ $("exportData").onclick=()=>{
 
     a.href=url;
     a.download="nova-ai-backup.json";
-    a.click();
 
-    URL.revokeObjectURL(url);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(()=>{
+      URL.revokeObjectURL(url);
+    },1000);
 
   }catch(error){
-    alert("No se pudo exportar la copia: "+error.message);
+    alert(
+      "No se pudo exportar la copia: "+
+      error.message
+    );
   }
 };
+
 
 /* IMPORTAR */
 
@@ -1165,25 +1174,77 @@ $("importFile").onchange=async event=>{
 
   if(!file)return;
 
+  let importedMemoryCount=0;
+
   try{
     const data=JSON.parse(await file.text());
 
-    if(!data || typeof data!=="object" || Array.isArray(data)){
-      throw new Error("El archivo no tiene un formato válido.");
+    if(
+      !data ||
+      typeof data!=="object" ||
+      Array.isArray(data)
+    ){
+      throw new Error(
+        "El archivo no tiene un formato válido."
+      );
     }
+
+    /* VALIDAR TAREAS */
 
     if(
       data.tasks!==undefined &&
       !Array.isArray(data.tasks)
     ){
-      throw new Error("La lista de tareas no es válida.");
+      throw new Error(
+        "La lista de tareas no es válida."
+      );
     }
+
+    if(Array.isArray(data.tasks)){
+      for(const task of data.tasks){
+        if(
+          !task ||
+          typeof task!=="object" ||
+          Array.isArray(task) ||
+          typeof task.title!=="string" ||
+          !task.title.trim() ||
+          typeof task.desc!=="string" ||
+          typeof task.priority!=="string" ||
+          typeof task.state!=="string" ||
+          typeof task.date!=="string"
+        ){
+          throw new Error(
+            "La copia contiene una tarea con datos inválidos."
+          );
+        }
+      }
+    }
+
+    /* VALIDAR RECUERDOS */
 
     if(
       data.memory!==undefined &&
       !Array.isArray(data.memory)
     ){
-      throw new Error("La lista de recuerdos no es válida.");
+      throw new Error(
+        "La lista de recuerdos no es válida."
+      );
+    }
+
+    if(Array.isArray(data.memory)){
+      for(const note of data.memory){
+        if(
+          !note ||
+          typeof note!=="object" ||
+          typeof note.text!=="string" ||
+          !note.text.trim() ||
+          note.text.trim().length>2000
+        ){
+          throw new Error(
+            "La copia contiene un recuerdo inválido o demasiado largo."
+          );
+        }
+      }
     }
 
     if(
@@ -1196,8 +1257,18 @@ $("importFile").onchange=async event=>{
       );
     }
 
+    const currentTasks=read("tasks");
+
+    if(!Array.isArray(currentTasks)){
+      throw new Error(
+        "Las tareas actuales del dispositivo no tienen un formato válido."
+      );
+    }
+
     if(!confirm(
-      "¿Deseas importar esta copia de seguridad?\n\nLos datos importados se añadirán a los existentes."
+      "¿Deseas importar esta copia de seguridad?\n\n"+
+      "Las tareas y recuerdos se añadirán a los existentes.\n\n"+
+      "Las aprobaciones exportadas se conservarán únicamente como referencia."
     )){
       return;
     }
@@ -1206,22 +1277,22 @@ $("importFile").onchange=async event=>{
 
     if(Array.isArray(data.memory)){
       for(const note of data.memory){
-        if(
-          note &&
-          typeof note.text==="string" &&
-          note.text.trim()
-        ){
-          await api("/api/memory",{
-            method:"POST",
-            body:JSON.stringify({
-              memory_id:MEMORY_ID,
-              text:note.text.trim()
-            })
-          });
-        }
+
+        await api("/api/memory",{
+          method:"POST",
+          body:JSON.stringify({
+            memory_id:MEMORY_ID,
+            text:note.text.trim()
+          })
+        });
+
+        importedMemoryCount++;
       }
 
-      if(approvalRole==="owner"){
+      if(
+        data.memory.length>0 &&
+        approvalRole==="owner"
+      ){
         await loadMemory();
       }
     }
@@ -1229,38 +1300,57 @@ $("importFile").onchange=async event=>{
     /* IMPORTAR TAREAS */
 
     if(Array.isArray(data.tasks)){
-      write("tasks",data.tasks);
+      const updatedTasks=[
+        ...currentTasks,
+        ...data.tasks
+      ];
+
+      write("tasks",updatedTasks);
     }
 
     renderAll();
 
-    alert("Importación completada.");
+    alert(
+      "Importación completada correctamente.\n\n"+
+      "Tareas añadidas: "+
+      (Array.isArray(data.tasks)?data.tasks.length:0)+
+      "\nRecuerdos importados: "+
+      importedMemoryCount+
+      "\n\nLas aprobaciones no se han modificado."
+    );
 
   }catch(error){
-    alert("No se pudo completar la importación: "+error.message);
+
+    let message=
+      "No se pudo completar la importación: "+
+      error.message;
+
+    if(importedMemoryCount>0){
+      message+=
+        "\n\nAviso: se alcanzaron a importar "+
+        importedMemoryCount+
+        " recuerdo(s) antes del error. No repitas toda la importación sin comprobar primero la memoria.";
+    }
+
+    alert(message);
 
   }finally{
     event.target.value="";
   }
 };
+
+/* RENDERIZADO GENERAL */
+
 function renderAll(){
   renderTasks();
   renderApprovals();
 }
+
 renderAll();
 
-async function init(){
-  await checkCoreConnection();
 
-  const session = await updateAdminStatus();
+/* ADMINISTRACIÓN NOVA CORE 0.8.0 */
 
-  if(session && session.role === "owner"){
-    await loadMemory();
-    await loadEvaluations();
-  }
-}
-
-init();
 async function updateAdminStatus(){
   const status=$("adminStatus");
   const role=$("adminRole");
@@ -1340,6 +1430,9 @@ async function updateAdminStatus(){
   }
 }
 
+
+/* INICIAR SESIÓN */
+
 $("adminLogin").onclick=async()=>{
   const password=$("adminPassword").value;
 
@@ -1356,174 +1449,12 @@ $("adminLogin").onclick=async()=>{
       method:"POST",
       body:JSON.stringify({password})
     });
-
-    if(!data.token){
-      throw new Error("El servidor no devolvió una sesión válida.");
-    }
-
-    localStorage.setItem("nova_admin_session",data.token);
-    $("adminPassword").value="";
-
-    const session=await updateAdminStatus();
-
-    if(!session){
-      throw new Error("No se pudo verificar la sesión administrativa.");
-    }
-
-    if(session.role==="owner"){
-      await loadMemory();
-      await if(
-      data.tasks!==undefined &&
-      !Array.isArray(data.tasks)
-    ){
-      throw new Error("La lista de tareas no es válida.");
-    }
-
-    if(
-      data.memory!==undefined &&
-      !Array.isArray(data.memory)
-    ){
-      throw new Error("La lista de recuerdos no es válida.");
-    }
-
-    if(
-      Array.isArray(data.memory) &&
-      data.memory.length>0 &&
-      approvalRole!=="owner"
-    ){
-      throw new Error(
-        "Solo OWNER puede importar recuerdos. No se importó ningún dato."
-      );
-    }
-
-    if(!confirm(
-      "¿Deseas importar esta copia de seguridad?\n\nLos datos importados se añadirán a los existentes."
-    )){
-      return;
-    }
-
-    /* IMPORTAR RECUERDOS */
-
-    if(Array.isArray(data.memory)){
-      for(const note of data.memory){
-        if(
-          note &&
-          typeof note.text==="string" &&
-          note.text.trim()
-        ){
-          await api("/api/memory",{
-            method:"POST",
-            body:JSON.stringify({
-              memory_id:MEMORY_ID,
-              text:note.text.trim()
-            })
-          });
-        }
-      }
-
-      if(approvalRole==="owner"){
-        await loadMemory();
-      }
-    }
-
-/* ADMINISTRACIÓN NOVA 0.8.0 */
-
-async function updateAdminStatus(){
-  const status=$("adminStatus");
-  const role=$("adminRole");
-  const login=$("adminLogin");
-  const logout=$("adminLogout");
-
-  try{
-    const data=await api("/api/admin/session");
 
     if(
       !data ||
-      data.authenticated!==true ||
-      !["owner","admin2"].includes(data.role)
+      typeof data.token!=="string" ||
+      !data.token
     ){
-      throw new Error("SESSION_INVALID");
-    }
-
-    approvalRole=data.role;
-
-    renderApprovals();
-    await loadApprovals();
-
-    status.textContent="Sesión administrativa activa.";
-
-    role.textContent=data.role==="owner"
-      ?"Administrador principal · Autoridad máxima"
-      :"Segundo administrador · Permisos delegados";
-
-    login.disabled=true;
-    logout.disabled=false;
-
-    $("saveMemory").disabled=data.role!=="owner";
-    $("memoryText").disabled=data.role!=="owner";
-
-    return data;
-
-  }catch(error){
-
-    approvalRole=null;
-    approvalsCache=[];
-
-    remoteNotes=[];
-    memoryReady=false;
-
-    $("saveMemory").disabled=true;
-    $("memoryText").disabled=true;
-
-    $("memoryList").textContent=
-      "Acceso reservado al administrador principal.";
-
-    $("memoryStatus").textContent=
-      "Sesión pendiente de verificación. Memoria protegida.";
-
-    renderMemory();
-    renderApprovals();
-if(
-  error.message==="SESSION_INVALID" ||
-  error.status===401
-){
-      localStorage.removeItem("nova_admin_session");
-
-      status.textContent="No hay una sesión administrativa válida.";
-      role.textContent="Sin identificar.";
-
-    }else{
-      status.textContent=
-        "No se pudo verificar la sesión. Comprueba la conexión.";
-
-      role.textContent="Sin verificar.";
-    }
-
-    login.disabled=false;
-    logout.disabled=true;
-
-    return null;
-  }
-}
-
-$("adminLogin").onclick=async()=>{
-  const password=$("adminPassword").value;
-
-  if(!password.trim()){
-    alert("Introduce tu clave administrativa.");
-    return;
-  }
-
-  $("adminLogin").disabled=true;
-  $("adminStatus").textContent="Verificando credenciales...";
-
-  try{
-    const data=await api("/api/admin/login",{
-      method:"POST",
-      body:JSON.stringify({password})
-    });
-
-    if(!data.token){
       throw new Error("El servidor no devolvió una sesión válida.");
     }
 
@@ -1544,13 +1475,17 @@ $("adminLogin").onclick=async()=>{
     alert("Sesión administrativa iniciada.");
 
   }catch(error){
+
     $("adminStatus").textContent="No se pudo iniciar sesión.";
+
     alert("Error de acceso: "+error.message);
+
     $("adminLogin").disabled=false;
   }
 };
-      
-  /* CERRAR SESIÓN ADMINISTRATIVA */
+
+
+/* CERRAR SESIÓN ADMINISTRATIVA */
 
 $("adminLogout").onclick=async()=>{
   $("adminLogout").disabled=true;
@@ -1561,12 +1496,14 @@ $("adminLogout").onclick=async()=>{
     });
 
   }catch(error){
+
     console.warn(
       "No se pudo confirmar el cierre:",
       error.message
     );
 
   }finally{
+
     localStorage.removeItem("nova_admin_session");
 
     approvalRole=null;
@@ -1595,7 +1532,10 @@ $("adminLogout").onclick=async()=>{
   }
 };
 
-     async function init(){
+
+/* INICIALIZACIÓN */
+
+async function init(){
   await checkCoreConnection();
 
   const session=await updateAdminStatus();
@@ -1605,7 +1545,10 @@ $("adminLogout").onclick=async()=>{
     await loadEvaluations();
   }
 }
-init(); 
+
+init();
+
+    
 /* REGISTRO DEL SERVICE WORKER */
 
 if(
