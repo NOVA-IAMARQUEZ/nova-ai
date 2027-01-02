@@ -1003,6 +1003,60 @@ function renderApprovals(){
     return;
   }
 
+  // PRUEBA TEMPORAL: BLOQUEO DE AUDITORÍA ADMIN2
+
+  if(approvalRole==="admin2"){
+    const testButton=document.createElement("button");
+
+    testButton.className="secondary";
+    testButton.textContent="Probar bloqueo de auditoría";
+
+    testButton.onclick=async()=>{
+      const target=approvalsCache.find(
+        x=>x && typeof x.id==="string" && x.id
+      );
+
+      if(!target){
+        alert("No hay solicitudes para probar.");
+        return;
+      }
+
+      testButton.disabled=true;
+
+      try{
+        await api(
+          "/api/approvals/"+
+          encodeURIComponent(target.id)+
+          "/audit"
+        );
+
+        alert(
+          "FALLO: ADMIN2 pudo consultar la auditoría."
+        );
+
+      }catch(error){
+
+        if(error.status===403){
+          alert(
+            "PRUEBA SUPERADA\n"+
+            "HTTP 403\n"+
+            "El servidor bloqueó correctamente a ADMIN2."
+          );
+        }else{
+          alert(
+            "RESULTADO NO CONCLUYENTE\n"+
+            "HTTP: "+(error.status||"desconocido")+
+            "\n"+error.message
+          );
+        }
+
+      }finally{
+        testButton.disabled=false;
+      }
+    };
+
+    list.appendChild(testButton);
+  }
   approvalsCache.forEach(x=>{
     if(!x || typeof x!=="object")return;
 
