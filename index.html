@@ -927,13 +927,18 @@ window.viewApprovalAudit=async id=>{
       "/audit"
     );
 
-    if(!data || !Array.isArray(data.audit)){
+    if(
+      !data ||
+      data.success!==true ||
+      !Array.isArray(data.events)
+    ){
       throw new Error(
+        data?.error ||
         "El servidor devolvió una auditoría no válida."
       );
     }
 
-    const events=data.audit;
+    const events=data.events;
 
     if(!events.length){
       alert("Esta solicitud todavía no tiene eventos de auditoría.");
@@ -944,9 +949,9 @@ window.viewApprovalAudit=async id=>{
       return (
         "Evento "+(index+1)+"\n"+
         "Acción: "+String(event.action||"No disponible")+"\n"+
-        "Actor: "+String(event.actor||"No disponible")+"\n"+
-        "Resultado: "+String(event.outcome||"No disponible")+"\n"+
-        "Fecha: "+String(event.created_at||"No disponible")
+        "Actor: "+String(event.actor_role||"No disponible")+"\n"+
+        "Identificador: "+String(event.id||"No disponible")+"\n"+
+        "Fecha: "+String(event.timestamp||"No disponible")
       );
     }).join("\n\n--------------------\n\n");
 
