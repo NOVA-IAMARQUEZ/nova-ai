@@ -906,6 +906,60 @@ approvalsCache=data.approvals;
   }
 }
 
+
+/* CONSULTAR AUDITORÍA: SOLO OWNER */
+
+window.viewApprovalAudit=async id=>{
+  if(approvalRole!=="owner"){
+    alert("Solo OWNER puede consultar la auditoría.");
+    return;
+  }
+
+  if(typeof id!=="string" || !id){
+    alert("Identificador de solicitud no válido.");
+    return;
+  }
+
+  try{
+    const data=await api(
+      "/api/approvals/"+
+      encodeURIComponent(id)+
+      "/audit"
+    );
+
+    if(!data || !Array.isArray(data.audit)){
+      throw new Error(
+        "El servidor devolvió una auditoría no válida."
+      );
+    }
+
+    const events=data.audit;
+
+    if(!events.length){
+      alert("Esta solicitud todavía no tiene eventos de auditoría.");
+      return;
+    }
+
+    const details=events.map((event,index)=>{
+      return (
+        "Evento "+(index+1)+"\n"+
+        "Acción: "+String(event.action||"No disponible")+"\n"+
+        "Actor: "+String(event.actor||"No disponible")+"\n"+
+        "Resultado: "+String(event.outcome||"No disponible")+"\n"+
+        "Fecha: "+String(event.created_at||"No disponible")
+      );
+    }).join("\n\n--------------------\n\n");
+
+    alert("AUDITORÍA DE NOVA CORE\n\n"+details);
+
+  }catch(error){
+    alert(
+      "No se pudo consultar la auditoría: "+
+      error.message
+    );
+  }
+};
+
 function renderApprovals(){
   const list=$("approvalList");
   const input=$("approvalText");
@@ -969,6 +1023,20 @@ function renderApprovals(){
     created.appendChild(createdSmall);
 
     container.append(state,text,created);
+    /* AUDITORÍA: SOLO OWNER */
+
+if(canDecide && typeof x.id==="string" && x.id){
+  const auditButton=document.createElement("button");
+
+  auditButton.className="secondary";
+  auditButton.textContent="Consultar auditoría";
+
+  auditButton.addEventListener("click",()=>{
+    window.viewApprovalAudit(x.id);
+  });
+
+  container.appendChild(auditButton);
+}
 
     if(x.state==="Pendiente" && canDecide){
       const row=document.createElement("div");
